@@ -915,6 +915,7 @@ var trollbox_scroll = document.getElementById('trollbox_scroll');
       if (data.nick==null) {return};
 	  data.msg = data.msg.replaceAll('tele\u200Bgram', 'telegram')
 	  data.msg = data.msg.replaceAll('dis\u200Bcord', 'discord')
+	  for (var i = 0; i < blocked.length; i++) { if (data.home==blocked[i]) {return} };
 	  callbacks = Object.assign(window.addons.callbacks.messageReciever)
 	  for(i=0;i<callbacks.length;i++) {
 	    callbacks[i](data)
@@ -939,8 +940,20 @@ var trollbox_scroll = document.getElementById('trollbox_scroll');
     });
 
     socket.on('user change room', function (data) {
-	 printMsg({ date: data[0].date, color: '#af519b', nick: '~', home: data[0].home, msg: printNick(data[0]) + ' <em>has entered room</em> ' + printNick(data[1])});
-    });
+        if (data[0]) {
+	 	dada = { date: data[0].date, color: '#af519b', nick: '~', home: data[0].home, msg: printNick(data[0]) + ' <em>has entered room</em> ' + printNick(data[1])}
+		callbacks = Object.assign(window.addons.callbacks.userListener)
+		for(i=0;i<callbacks.length;i++) {
+	    		callbacks[i]('changeRoom', data)
+	  	}
+	  	callbacks2 = Object.assign(window.addons.callbacks.userActionMessageSender)
+		for(i=0;i<callbacks2.length;i++) {
+	    		callbacks2[i]('changeRoom', data, dada)
+	  	}
+	  	delete callbacks
+		delete callbacks2
+			printMsg(dada)
+		});
 
     socket.on('room info', function (data) {
 		const currentRoom = data[0];
