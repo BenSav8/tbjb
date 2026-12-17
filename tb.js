@@ -953,6 +953,7 @@ var trollbox_scroll = document.getElementById('trollbox_scroll');
 	  	delete callbacks
 		delete callbacks2
 			printMsg(dada)
+		}
 		});
 
     socket.on('room info', function (data) {
